@@ -34,10 +34,10 @@ async function doStep(page,right=true){const st=await page.evaluate(()=>SES.step
  const N=await page.evaluate(()=>SES.qs.length);for(let i=0;i<N;i++){const t=await answer(page,right);await submit(page);if(!right){const pend=await page.evaluate(()=>SES.pending);if(!pend){await answer(page,false);await submit(page)}}await page.waitForTimeout(20);await page.evaluate(()=>ACT.nextq())}}
 
 console.log('A. Reprise des données de la v1');
-{const seed={xp:340,days:{'2026-11-23':{tasks:[{i:0,j:0,id:'0-0',name:'TVA et factures',subject:'Comptabilité',ue:'UE 9',stage:7,done:true},{i:1,j:0,id:'1-0',name:'Le contrat',subject:'Fondamentaux du droit',ue:'UE 1',stage:3,done:false}],checkin:{energy:'Bonne'},bilan:null,time:5400}},scores:{'0-0':{score:17,date:'2026-11-23',final:true}},errors:[{id:'1-0',q:'Q ?',answer:'x',solution:'s',expected:'oui',date:'2026-11-23'}],notes:{'0-0':'Mes notes TVA'},reviews:[{id:'0-0',date:'2026-11-24',interval:1,done:false}],history:[{id:'0-0',score:17,date:'2026-11-23',stage:6,ts:1}],settings:{name:'Yoel',check:20,sounds:false},trophies:{first_step:'2026-11-23'},coach:[{r:'u',t:'Salut'}],updatedAt:5};
+{const seed={xp:340,days:{'2026-11-23':{tasks:[{i:0,j:0,id:'0-0',name:'TVA et factures',subject:'Comptabilité',ue:'UE 9',stage:7,done:true},{i:1,j:0,id:'1-0',name:'Le contrat',subject:'Fondamentaux du droit',ue:'UE 1',stage:3,done:false},{i:2,j:0,id:'2-0',name:'PIB et croissance',subject:'Économie contemporaine',ue:'UE 5',stage:6,done:false,remediation:true}],checkin:{energy:'Bonne'},bilan:null,time:5400}},scores:{'0-0':{score:17,date:'2026-11-23',final:true}},errors:[{id:'1-0',q:'Q ?',answer:'x',solution:'s',expected:'oui',date:'2026-11-23'}],notes:{'0-0':'Mes notes TVA'},reviews:[{id:'0-0',date:'2026-11-24',interval:1,done:false}],history:[{id:'0-0',score:17,date:'2026-11-23',stage:6,ts:1}],settings:{name:'Yoel',check:20,sounds:false},trophies:{first_step:'2026-11-23'},coach:[{r:'u',t:'Salut'}],updatedAt:5};
  const {page,errors,ctx}=await newPage('2026-11-30T09:50:00',{seed});
  const r=await page.evaluate(()=>({xp:S.xp,v1ch:S.v2.ch['v1-0-0'],v1c:S.v2.ch['v1-1-0'],rev:S.v2.reviews.length,note:S.notes['v1-0-0'],orig:S.days['2026-11-23'].tasks.length,sounds:S.settings.sounds,check:S.settings.check,page,theme:S.settings.theme}));
- ok(r.xp===340,'XP conservés');ok(r.v1ch?.stage===7&&r.v1ch.final===17,'chapitre validé en v1 reconnu');ok(r.v1c?.stage===3,'étape en cours reprise');ok(r.rev===1,'révision v1 reprise');ok(r.note==='Mes notes TVA','notes reprises');ok(r.orig===2,'données v1 intactes (rollback possible)');ok(r.sounds===false&&r.check===20,'réglages v1 conservés');ok(r.page==='checkin','check-in proposé le lundi matin');
+ ok(r.xp===340,'XP conservés');ok(r.v1ch?.stage===7&&r.v1ch.final===17,'chapitre validé en v1 reconnu');ok(r.v1c?.stage===3,'étape en cours reprise');ok(r.rev===1,'révision v1 reprise');ok(r.note==='Mes notes TVA','notes reprises');ok(r.orig===3,'données v1 intactes (rollback possible)');ok(await page.evaluate(()=>peekState('v1-2-0').remed&&isOpen('v1-2-1')),'remédiation faite en v1 reprise');ok(r.sounds===false&&r.check===20,'réglages v1 conservés');ok(r.page==='checkin','check-in proposé le lundi matin');
  const lock=await page.evaluate(()=>[isOpen('v1-0-1'),isOpen('v1-1-1')]);ok(lock[0]&&!lock[1],'cadenas : chapitre suivant ouvert seulement après validation');
  ok(!errors.length,'aucune erreur JS '+errors.join(' | '));await ctx.close()}
 
@@ -110,6 +110,20 @@ console.log('G. Avec Max (IA simulée) : cours généré, exercices variés, cha
  let guard=0;while(await page.evaluate(()=>!!SES&&peekState('UE5-1.1').stage<7)&&guard++<10){await doStep(page,true);await page.waitForTimeout(80)}
  ok(await page.evaluate(()=>peekState('UE5-1.1').stage===7),'chapitre généré fait de bout en bout (QCM, calcul, trous, écriture, associations, vrai/faux, cas rédigé)');
  await page.evaluate(()=>{closeModal();go('max')});await page.fill('#ask','Explique la TVA');await page.press('#ask','Enter');await page.waitForTimeout(200);ok(await page.isVisible('text=Réponse simulée de Max'),'chat avec Max');
+ ok(!errors.length,'aucune erreur JS '+errors.join(' | '));await ctx.close()}
+
+console.log('H. Passer en remédiation après deux échecs à l’évaluation finale');
+{const {page,errors,ctx}=await newPage('2026-11-30T10:05:00');await page.evaluate(()=>{const dk=planKey();S.v2.plans[dk]=makePlan(dk,{energy:'Bonne',fatigue:'Légère',motivation:'Bonne',attention:'Correcte',at:Date.now()});chState('v1-1-0').stage=6;const real=ueScore;ueScore=ue=>ue==='UE1'?1e9:real(ue,dk);S.v2.plans[dk]=makePlan(dk,getPlan(dk).checkin);ueScore=real;save();openChapter('v1-1-0')});await page.waitForTimeout(100);
+ await doStep(page,false);ok(await page.evaluate(()=>!document.querySelector('[data-act=remediate]')),'pas de bouton après un seul échec');
+ await page.evaluate(()=>ACT.retry());await doStep(page,false);ok(await page.isVisible('[data-act=remediate]'),'bouton « Passer en remédiation » après deux échecs');
+ ok(!(await page.evaluate(()=>isOpen('v1-1-1'))),'chapitre suivant encore fermé avant le clic');
+ await page.click('[data-act=remediate]');await page.waitForTimeout(100);
+ const r=await page.evaluate(()=>{const p=getPlan(planKey());return {open:isOpen('v1-1-1'),remed:peekState('v1-1-0').remed,stage:peekState('v1-1-0').stage,page,todayRemed:p.queue.filter(it=>it.chap==='v1-1-0'&&!itemDone(it)).length,todayNext:p.queue.some(it=>it.chap==='v1-1-1'),cur:curOf('UE1')?.id}});
+ ok(r.open,'chapitre suivant ouvert');ok(r.remed&&r.stage===6,'chapitre gardé à valider (étape 7)');ok(r.todayRemed===0&&r.todayNext,'planning du jour : le chapitre suivant prend sa place');ok(r.cur==='v1-1-1','Parcours : le chapitre suivant devient le chapitre en cours');ok(r.page==='journee','retour à la journée');
+ const nx=await page.evaluate(()=>makePlan('2026-12-01',null).queue.filter(it=>it.ue==='UE1').map(it=>it.chap)[0]);ok(nx===undefined||nx==='v1-1-0','le chapitre en remédiation revient dans une prochaine journée ('+nx+')');
+ await page.evaluate(()=>{CHAPVIEW='v1-1-0';go('chapitre')});ok(await page.isVisible('text=En remédiation'),'statut visible sur le chapitre');
+ await page.evaluate(()=>{PARC_UE='UE1';go('parcours')});ok(await page.isVisible('text=En remédiation · évaluation finale à revalider'),'statut visible dans le Parcours');
+ await page.evaluate(()=>openChapter('v1-1-0'));await page.waitForTimeout(100);await doStep(page,true);ok(await page.evaluate(()=>peekState('v1-1-0').stage===7&&!peekState('v1-1-0').remed),'validé plus tard : la remédiation est levée');
  ok(!errors.length,'aucune erreur JS '+errors.join(' | '));await ctx.close()}
 
 await browser.close();console.log(fails?`\n${fails} échec(s)`:'\nTout passe.');process.exit(fails?1:0);
