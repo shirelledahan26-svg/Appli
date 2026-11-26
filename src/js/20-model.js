@@ -22,9 +22,7 @@ function chState(id){return S.v2.ch[id]=S.v2.ch[id]||{stage:0,best:{},att:{}}}
 const peekState=id=>S.v2.ch[id]||{stage:0,best:{},att:{}};
 const isValidated=id=>peekState(id).stage>=7;
 function chapIndex(id){const c=chapter(id);if(!c)return -1;return chaptersOf(c.ue).findIndex(x=>x.id===id)}
-function isOpen(id){const c=chapter(id);if(!c)return false;const list=chaptersOf(c.ue);const i=list.findIndex(x=>x.id===id);if(i<=0)return true;if(peekState(id).stage>0)return true;const pv=peekState(list[i-1].id);return pv.stage>=7||!!pv.remed}
-/* Chapitre en cours d’une UE : on passe d’abord les chapitres mis en remédiation */
-function curOf(ue){const list=chaptersOf(ue);const open=list.filter(c=>!isValidated(c.id)&&isOpen(c.id));return open.find(c=>!peekState(c.id).remed)||open[0]||null}
+function isOpen(id){const c=chapter(id);if(!c)return false;const list=chaptersOf(c.ue);const i=list.findIndex(x=>x.id===id);if(i<=0)return true;if(peekState(id).stage>0)return true;return isValidated(list[i-1].id)}
 function canWork(id){return hasPack(id)||aiAvailable()}
 function currentChapter(ue){const list=chaptersOf(ue);return list.find(c=>!isValidated(c.id)&&isOpen(c.id)&&canWork(c.id))||null}
 function ueShare(ue){const list=chaptersOf(ue);if(!list.length)return 0;return list.filter(c=>isValidated(c.id)).length/list.length}
@@ -96,20 +94,16 @@ function diagW(ue){const d=S.v2.diagUE[ue];const D=S.diagnostic||{};const lvl={U
 function ueScore(ue,dk){const u=ueById(ue);const rem=(u.hours||120)*(1-ueShare(ue));const recent=avg(evalScores(ue,Date.now()-21*864e5).map(h=>h.score));let s=rem*(1+diagW(ue));if(recent!=null&&recent<PASS)s*=1.2;
  const pr=S.v2.priorities?.order;if(pr){const k=pr.indexOf(ue);if(k>=0)s*=1+(pr.length-k)*.12}
  const pp=prevPlan(dk);if(pp?.ues?.[0]===ue)s*=.75;return s}
-function objectivesFrom(ue,b,need,dk){const out=[];const list=chaptersOf(ue);let started=false;
- for(const c of list){if(isValidated(c.id))continue;const ps=peekState(c.id);if(ps.remed&&dk&&ps.remedAt>=dk)continue;if(!started){if(!(isOpen(c.id)&&canWork(c.id)))continue;started=true}else if(!canWork(c.id))break;
+function objectivesFrom(ue,b,need){const out=[];const list=chaptersOf(ue);let started=false;
+ for(const c of list){if(isValidated(c.id))continue;if(!started){if(!(isOpen(c.id)&&canWork(c.id)))continue;started=true}else if(!canWork(c.id))break;
   const st=peekState(c.id).stage;for(let s=st;s<7;s++){const parts=Math.max(1,Math.ceil(STEP_MIN[s]/b));for(let p=1;p<=parts;p++){out.push({k:uid(),ue,chap:c.id,step:s,part:p,parts});if(out.length>=need)return out}}}
  return out}
 function makePlan(dk,checkin){const b=blockMinFor(checkin,dk);const slots=slotsFor(b);
  const cands=UES.filter(u=>currentChapter(u.id)).map(u=>({ue:u.id,s:ueScore(u.id,dk)})).sort((a,x)=>x.s-a.s).map(x=>x.ue);
  const am=slots.filter(s=>s.half==='am').length,pm=slots.length-am;let seg=[];
  if(cands.length>=3){const pmB=Math.ceil(pm*.6);seg=[[cands[0],am],[cands[1],pmB],[cands[2],pm-pmB]]}else if(cands.length===2)seg=[[cands[0],am],[cands[1],pm]];else if(cands.length===1)seg=[[cands[0],am+pm]];
- const queue=[],segs=[];let idx=0;seg.forEach(([ue,n],si)=>{segs.push({ue,from:idx,to:idx+n});const objs=objectivesFrom(ue,b,n+3,dk);objs.forEach((o,i)=>{o.seg=si;o.orig=i<n?idx+i:null;queue.push(o)});idx+=n});
+ const queue=[],segs=[];let idx=0;seg.forEach(([ue,n],si)=>{segs.push({ue,from:idx,to:idx+n});const objs=objectivesFrom(ue,b,n+3);objs.forEach((o,i)=>{o.seg=si;o.orig=i<n?idx+i:null;queue.push(o)});idx+=n});
  return {dk,created:Date.now(),b,queue,segs,checkin:checkin||null,time:0,extra:0,ues:seg.map(s=>s[0]),bilan:null,started:false}}
-/* Remédiation : le chapitre sort du planning du jour, le suivant prend sa place ; il revient dans une prochaine journée */
-function replanAfterRemed(id){const dk=planKey();const p=S.v2.plans[dk];if(!p)return;const rm=p.queue.filter(it=>it.chap===id&&!itemDone(it));if(!rm.length)return;const seg=rm[0].seg,ue=rm[0].ue;p.queue=p.queue.filter(it=>!rm.includes(it));
- const have=new Set(p.queue.map(it=>it.chap+'|'+it.step+'|'+it.part));const add=objectivesFrom(ue,p.b,rm.length+2,dk).filter(o=>!have.has(o.chap+'|'+o.step+'|'+o.part));add.forEach(o=>{o.seg=seg;o.orig=null});
- const at=p.queue.findIndex(it=>(it.seg??0)>(seg??0));if(at<0)p.queue.push(...add);else p.queue.splice(at,0,...add)}
 function getPlan(dk){let p=S.v2.plans[dk];if(!p){p=S.v2.plans[dk]=makePlan(dk,null);save()}return p}
 function itemDone(it){const c=peekState(it.chap);if(c.stage>it.step)return true;if(it.part<it.parts&&it.timeDone)return true;return false}
 function curSlotIdx(slots,today){if(!today)return 0;const m=nowMin();const i=slots.findIndex(s=>s.end>m);return i<0?slots.length:i}

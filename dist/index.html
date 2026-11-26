@@ -478,8 +478,6 @@ function normalize(s){s=s&&typeof s==='object'?s:{};
  const v=s.v2=s.v2||{};
  Object.assign(v,{ch:v.ch||{},chapters:v.chapters||{},prog:v.prog||{},plans:v.plans||{},reviews:v.reviews||[],weekGoals:v.weekGoals||{},copine:v.copine||{codeHash:'',messages:[],rewards:[]},imports:v.imports||[],annales:v.annales||{},events:v.events||[],xpLog:v.xpLog||{},priorities:v.priorities||null,diagUE:v.diagUE||{},exams:v.exams||[],unlockedTracks:v.unlockedTracks||[],lastMicro:v.lastMicro||'',packIndex:v.packIndex||{}});
  if(!v.migrated)migrateV1(s);
- /* v1 : chapitres déjà passés en remédiation */
- if(!v.migRemed){Object.values(s.days||{}).forEach(d=>(d.tasks||[]).forEach(t=>{if(t&&t.remediation&&t.id!=null){const c=v.ch['v1-'+t.id]=v.ch['v1-'+t.id]||{stage:0,best:{},att:{}};if((c.stage||0)<7){c.remed=true;c.remedAt=c.remedAt||'2000-01-01'}}}));v.migRemed=1}
  return s}
 /* Reprise des données de la v1 : rien n’est effacé, les champs v1 restent lisibles par la v1 */
 function migrateV1(s){const v=s.v2;
@@ -606,9 +604,7 @@ function chState(id){return S.v2.ch[id]=S.v2.ch[id]||{stage:0,best:{},att:{}}}
 const peekState=id=>S.v2.ch[id]||{stage:0,best:{},att:{}};
 const isValidated=id=>peekState(id).stage>=7;
 function chapIndex(id){const c=chapter(id);if(!c)return -1;return chaptersOf(c.ue).findIndex(x=>x.id===id)}
-function isOpen(id){const c=chapter(id);if(!c)return false;const list=chaptersOf(c.ue);const i=list.findIndex(x=>x.id===id);if(i<=0)return true;if(peekState(id).stage>0)return true;const pv=peekState(list[i-1].id);return pv.stage>=7||!!pv.remed}
-/* Chapitre en cours d’une UE : on passe d’abord les chapitres mis en remédiation */
-function curOf(ue){const list=chaptersOf(ue);const open=list.filter(c=>!isValidated(c.id)&&isOpen(c.id));return open.find(c=>!peekState(c.id).remed)||open[0]||null}
+function isOpen(id){const c=chapter(id);if(!c)return false;const list=chaptersOf(c.ue);const i=list.findIndex(x=>x.id===id);if(i<=0)return true;if(peekState(id).stage>0)return true;return isValidated(list[i-1].id)}
 function canWork(id){return hasPack(id)||aiAvailable()}
 function currentChapter(ue){const list=chaptersOf(ue);return list.find(c=>!isValidated(c.id)&&isOpen(c.id)&&canWork(c.id))||null}
 function ueShare(ue){const list=chaptersOf(ue);if(!list.length)return 0;return list.filter(c=>isValidated(c.id)).length/list.length}
@@ -680,20 +676,16 @@ function diagW(ue){const d=S.v2.diagUE[ue];const D=S.diagnostic||{};const lvl={U
 function ueScore(ue,dk){const u=ueById(ue);const rem=(u.hours||120)*(1-ueShare(ue));const recent=avg(evalScores(ue,Date.now()-21*864e5).map(h=>h.score));let s=rem*(1+diagW(ue));if(recent!=null&&recent<PASS)s*=1.2;
  const pr=S.v2.priorities?.order;if(pr){const k=pr.indexOf(ue);if(k>=0)s*=1+(pr.length-k)*.12}
  const pp=prevPlan(dk);if(pp?.ues?.[0]===ue)s*=.75;return s}
-function objectivesFrom(ue,b,need,dk){const out=[];const list=chaptersOf(ue);let started=false;
- for(const c of list){if(isValidated(c.id))continue;const ps=peekState(c.id);if(ps.remed&&dk&&ps.remedAt>=dk)continue;if(!started){if(!(isOpen(c.id)&&canWork(c.id)))continue;started=true}else if(!canWork(c.id))break;
+function objectivesFrom(ue,b,need){const out=[];const list=chaptersOf(ue);let started=false;
+ for(const c of list){if(isValidated(c.id))continue;if(!started){if(!(isOpen(c.id)&&canWork(c.id)))continue;started=true}else if(!canWork(c.id))break;
   const st=peekState(c.id).stage;for(let s=st;s<7;s++){const parts=Math.max(1,Math.ceil(STEP_MIN[s]/b));for(let p=1;p<=parts;p++){out.push({k:uid(),ue,chap:c.id,step:s,part:p,parts});if(out.length>=need)return out}}}
  return out}
 function makePlan(dk,checkin){const b=blockMinFor(checkin,dk);const slots=slotsFor(b);
  const cands=UES.filter(u=>currentChapter(u.id)).map(u=>({ue:u.id,s:ueScore(u.id,dk)})).sort((a,x)=>x.s-a.s).map(x=>x.ue);
  const am=slots.filter(s=>s.half==='am').length,pm=slots.length-am;let seg=[];
  if(cands.length>=3){const pmB=Math.ceil(pm*.6);seg=[[cands[0],am],[cands[1],pmB],[cands[2],pm-pmB]]}else if(cands.length===2)seg=[[cands[0],am],[cands[1],pm]];else if(cands.length===1)seg=[[cands[0],am+pm]];
- const queue=[],segs=[];let idx=0;seg.forEach(([ue,n],si)=>{segs.push({ue,from:idx,to:idx+n});const objs=objectivesFrom(ue,b,n+3,dk);objs.forEach((o,i)=>{o.seg=si;o.orig=i<n?idx+i:null;queue.push(o)});idx+=n});
+ const queue=[],segs=[];let idx=0;seg.forEach(([ue,n],si)=>{segs.push({ue,from:idx,to:idx+n});const objs=objectivesFrom(ue,b,n+3);objs.forEach((o,i)=>{o.seg=si;o.orig=i<n?idx+i:null;queue.push(o)});idx+=n});
  return {dk,created:Date.now(),b,queue,segs,checkin:checkin||null,time:0,extra:0,ues:seg.map(s=>s[0]),bilan:null,started:false}}
-/* Remédiation : le chapitre sort du planning du jour, le suivant prend sa place ; il revient dans une prochaine journée */
-function replanAfterRemed(id){const dk=planKey();const p=S.v2.plans[dk];if(!p)return;const rm=p.queue.filter(it=>it.chap===id&&!itemDone(it));if(!rm.length)return;const seg=rm[0].seg,ue=rm[0].ue;p.queue=p.queue.filter(it=>!rm.includes(it));
- const have=new Set(p.queue.map(it=>it.chap+'|'+it.step+'|'+it.part));const add=objectivesFrom(ue,p.b,rm.length+2,dk).filter(o=>!have.has(o.chap+'|'+o.step+'|'+o.part));add.forEach(o=>{o.seg=seg;o.orig=null});
- const at=p.queue.findIndex(it=>(it.seg??0)>(seg??0));if(at<0)p.queue.push(...add);else p.queue.splice(at,0,...add)}
 function getPlan(dk){let p=S.v2.plans[dk];if(!p){p=S.v2.plans[dk]=makePlan(dk,null);save()}return p}
 function itemDone(it){const c=peekState(it.chap);if(c.stage>it.step)return true;if(it.part<it.parts&&it.timeDone)return true;return false}
 function curSlotIdx(slots,today){if(!today)return 0;const m=nowMin();const i=slots.findIndex(s=>s.end>m);return i<0?slots.length:i}
@@ -1040,13 +1032,12 @@ function finishStep(){const N=SES.qs.length;const sum=SES.pts.reduce((a,x)=>a+(x
  else{st.att=st.att||{};st.att[s]=(st.att[s]||0)+1;if(s===6)st.evalFails=(st.evalFails||0)+1;const missed=SES.qs.filter((_,i)=>!(SES.pts[i]>0));SES.result={score,ok:false,missed};save();render();if(aiAvailable())genRemediation(SES.chap,s,st.att[s],missed)}}
 function resultHTML(){const r=SES.result;const st=peekState(SES.chap);
  if(r.ok)return `<div class="eyebrow gold">Étape validée</div><h2 class="h2">${fr1(r.score)} / 20</h2>`;
- return `<div class="eyebrow">Résultat</div><h2 class="h2">${fr1(r.score)} / 20 <span class="muted" style="font-size:1rem">· seuil 15</span></h2><p>On reprend avec un nouveau quiz, différent. Max cible ce qui a coincé :</p><ul>${r.missed.slice(0,4).map(q=>`<li>${esc(q.q.replace(/\[\[[^\]]+\]\]/g,'…').slice(0,140))}</li>`).join('')}</ul>${SES.step===6&&(st.evalFails||0)>=2&&!st.remed?`<p class="small muted">Essais illimités. Deux échecs à l’évaluation finale : tu peux aussi passer en remédiation. Le chapitre suivant s’ouvre ; celui-ci reste à valider et revient dans une prochaine journée.</p>`:`<p class="small muted">Essais illimités. Le cadenas s’ouvre à 15/20${SES.step===6?', ou en remédiation après deux échecs à l’évaluation finale':''}.</p>`}<div id="remedbox">${REMED_BUSY?'<div class="bubble skel">Max prépare le nouveau quiz…</div>':''}</div><div class="row"><button class="btn primary" data-act="retry" ${REMED_BUSY?'disabled':''}>${ic('refresh')}Nouvel essai</button>${SES.step===6&&(st.evalFails||0)>=2&&!st.remed?`<button class="btn" data-act="remediate">${ic('route')}Passer en remédiation</button>`:''}<button class="btn link" data-act="lostResult">Je n’ai rien compris</button></div>`}
-ACT.remediate=()=>{if(!SES)return;const id=SES.chap;const st=chState(id);if(SES.step!==6||(st.evalFails||0)<2)return;st.remed=true;st.remedAt=todayKey();replanAfterRemed(id);flushTime();save();SES=null;closePop();toast('Chapitre placé en remédiation : le suivant s’ouvre, celui-ci reviendra dans une prochaine journée.',5000);go('journee')};
+ return `<div class="eyebrow">Résultat</div><h2 class="h2">${fr1(r.score)} / 20 <span class="muted" style="font-size:1rem">· seuil 15</span></h2><p>On reprend avec un nouveau quiz, différent. Max cible ce qui a coincé :</p><ul>${r.missed.slice(0,4).map(q=>`<li>${esc(q.q.replace(/\[\[[^\]]+\]\]/g,'…').slice(0,140))}</li>`).join('')}</ul><p class="small muted">Essais illimités. Le cadenas ne s’ouvre jamais à la main : il s’ouvre à 15/20.</p><div id="remedbox">${REMED_BUSY?'<div class="bubble skel">Max prépare le nouveau quiz…</div>':''}</div><div class="row"><button class="btn primary" data-act="retry" ${REMED_BUSY?'disabled':''}>${ic('refresh')}Nouvel essai</button><button class="btn link" data-act="lostResult">Je n’ai rien compris</button></div>`}
 ACT.retry=()=>{SES.round=chState(SES.chap).att?.[SES.step]||SES.round+1;setupQs();render()};
 ACT.lostResult=()=>{SES.result=null;SES.qi=0;SES.qs=SES.qs.length?SES.qs:[];render();setTimeout(()=>ACT.lost(),50)};
 function unlockStep(fromScore){const st=chState(SES.chap);const s=SES.step;st.stage=Math.max(st.stage,s+1);addXP(20);award('first_step');S.unlockCount=(S.unlockCount||0)+1;
  const it=sesItem();if(it&&it.step===s){it.slot=it.slot??it.pos}
- if(st.stage>=7){st.validated=todayKey();delete st.remed;delete st.remedAt;addXP(40);scheduleReviews(SES.chap);award('first_chapter');const ues=new Set(Object.keys(S.v2.ch).filter(isValidated).map(id=>chapter(id)?.ue));if(ues.size>=4)award('ue_all');copineCheckRewards()}
+ if(st.stage>=7){st.validated=todayKey();addXP(40);scheduleReviews(SES.chap);award('first_chapter');const ues=new Set(Object.keys(S.v2.ch).filter(isValidated).map(id=>chapter(id)?.ue));if(ues.size>=4)award('ue_all');copineCheckRewards()}
  flushTime();save();const msg=ENC[(S.unlockCount-1)%ENC.length].replace('{n}',name());toast(msg+(fromScore?` ${fr1(SES.result.score)}/20.`:'')+' +20 XP');confetti();chime(st.stage>=7?'big':'small');
  if(st.stage>=7){const c=chapter(SES.chap);SES=null;CHAPVIEW=c.id;modal(`<div class="eyebrow gold">Chapitre validé</div><h2 class="h2">${esc(c.title)}</h2><p>Évaluation finale à ${fr1(st.final||PASS)}/20. Le chapitre suivant est ouvert. Révisions programmées à J1, J3, J7, J14 et J30.</p><div class="row"><button class="btn primary" data-act="afterChapter">Continuer</button></div>`,{label:'Chapitre validé'});return}
  /* objectif validé avant l’heure : on passe directement au bloc suivant */
@@ -1239,9 +1230,9 @@ function ueCalendar(ue){const list=chaptersOf(ue);const rem=list.filter(c=>!isVa
 const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 VIEWS.parcours=()=>{const ue=PARC_UE=PARC_UE||planUE()||'UE9';const u=ueById(ue);const list=chaptersOf(ue);const prog=S.v2.prog[ue];
  const val=list.filter(c=>isValidated(c.id)).length,open=list.filter(c=>isOpen(c.id)).length;const empty=list.filter(c=>!hasPack(c.id)).length;
- const cur=curOf(ue);const cal=ueCalendar(ue);const h=ueHours(ue);
+ const cur=list.find(c=>!isValidated(c.id)&&isOpen(c.id));const cal=ueCalendar(ue);const h=ueHours(ue);
  const nodes=[];list.forEach((c,i)=>{const st=peekState(c.id);const ok=st.stage>=7;const isCur=c===cur;const lockd=!isOpen(c.id);const has=hasPack(c.id);
-  const sub=ok?`Validé · évaluation finale ${fr1(st.final||PASS)} / 20`:st.remed&&!isCur?'En remédiation · évaluation finale à revalider':isCur?`En cours · étape ${Math.min(st.stage,6)+1} sur 7`:lockd?(i>0&&!isValidated(list[i-1].id)&&list[i-1]===cur?`S’ouvre à 15/20 à l’évaluation finale du chapitre ${i}`:'Verrouillé'):st.stage>0?`Étape ${st.stage+1} sur 7`:'Ouvert';
+  const sub=ok?`Validé · évaluation finale ${fr1(st.final||PASS)} / 20`:isCur?`En cours · étape ${Math.min(st.stage,6)+1} sur 7`:lockd?(i>0&&!isValidated(list[i-1].id)&&list[i-1]===cur?`S’ouvre à 15/20 à l’évaluation finale du chapitre ${i}`:'Verrouillé'):st.stage>0?`Étape ${st.stage+1} sur 7`:'Ouvert';
   nodes.push(`<div class="node ${ok?'ok':isCur?'cur':lockd?'lock':''}"><span class="ic" style="color:${ok?'#F5EFE3':isCur?'var(--gold-ink)':'var(--muted)'}">${ok?ic('check'):isCur?ic('play'):lockd?ic('lock'):ic('play')}</span><div class="stack" style="--gap:6px;padding-top:6px"><button class="ti" data-act="chapView" data-arg="${attr(c.id)}"><small>Ch. ${i+1}${c.code?' · '+esc(c.code):''}</small>${esc(c.title)}</button><div class="small muted">${sub}${!has&&!ok?` · <span style="color:var(--gold-ink)">vide : ${aiAvailable()?'Max le rédigera, ou importe ton cours':'importe ton cours'}</span>`:''}${c.legacy?' · chapitre de la v1':''}</div>${isCur?stepCard(c):''}</div></div>`);
   const j=cal.find(x=>x.n===i+1);if(j&&!ok)nodes.push(`<div class="node jalon"><span class="ic" style="color:var(--gold)"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2l10 10-10 10L2 12z" fill="currentColor"/></svg></span><div class="stack" style="--gap:4px;padding-top:12px"><div class="h3">Jalon · fin ${MONTHS[j.date.getMonth()]}</div><div class="small muted">Chapitres 1 à ${j.n} validés pour rester dans le calendrier de mai</div></div></div>`)});
  $('view').innerHTML=`<div class="uetabs" role="group" aria-label="UE de 1re année">${UES.map(x=>`<button class="uetab" data-act="parcUE" data-arg="${x.id}" aria-pressed="${x.id===ue}">${x.id}</button>`).join('')}</div>
@@ -1259,7 +1250,7 @@ ACT.parcUE=u=>{PARC_UE=u;render()};
 ACT.chapView=id=>{CHAPVIEW=id;go('chapitre')};
 ACT.importFor=ue=>go('import',{ue});
 ACT.importProg=ue=>go('import',{ue,kind:'programme'});
-RAILS.parcours=()=>{const ue=PARC_UE||'UE9';const cur=curOf(ue);return chapterRail(cur,ue)};
+RAILS.parcours=()=>{const ue=PARC_UE||'UE9';const cur=chaptersOf(ue).find(c=>!isValidated(c.id)&&isOpen(c.id));return chapterRail(cur,ue)};
 function ring(p){const r=40,C=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 96 96" width="96" height="96"><circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="48" cy="48" r="${r}" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 48 48)" style="color:var(--g-ink)"/></svg><b>${Math.round(p*100)}%</b></div>`}
 function chapterRail(c,ue){if(!c)return `<div class="card"><div class="eyebrow">Cette UE</div><p class="small muted">Tous les chapitres disponibles sont validés, ou aucun n’est encore ouvert.</p><button class="btn" data-act="importFor" data-arg="${ue}">${ic('upload')}Importer un cours</button></div>`;
  const pk=S.v2.packIndex[c.id];const p=getPackSync(c.id);const srcs=p?.sources||[];const an=targetedAnnales(c);
@@ -1276,7 +1267,7 @@ function targetedAnnales(c){const A=S.v2.annales[c.ue]?.analyses||{};const out=[
 VIEWS.chapitre=()=>{const c=chapter(CHAPVIEW);if(!c){go('parcours');return}const st=peekState(c.id);const p=getPackSync(c.id);
  getPack(c.id).then(x=>{if(x&&!p&&page==='chapitre')render()});
  $('view').innerHTML=`<div class="crumbs"><a href="#" data-act="go" data-arg="parcours">${esc(c.ue)} ${esc(ueTitle(c.ue))}</a><span>›</span><b>${esc(c.title)}</b></div>
- <div class="row between" style="align-items:flex-end"><h1 class="h1" style="font-size:clamp(2rem,4vw,3rem)">${esc(c.title)}</h1>${st.stage>=7?`<span class="pill green">${ic('check')}Validé · ${fr1(st.final||PASS)}/20</span>`:st.remed?`<span class="pill red">${ic('refresh')}En remédiation</span>`:isOpen(c.id)?`<span class="pill gold">Étape ${Math.min(st.stage,6)+1} sur 7</span>`:`<span class="pill">${ic('lock')}Verrouillé</span>`}</div>
+ <div class="row between" style="align-items:flex-end"><h1 class="h1" style="font-size:clamp(2rem,4vw,3rem)">${esc(c.title)}</h1>${st.stage>=7?`<span class="pill green">${ic('check')}Validé · ${fr1(st.final||PASS)}/20</span>`:isOpen(c.id)?`<span class="pill gold">Étape ${Math.min(st.stage,6)+1} sur 7</span>`:`<span class="pill">${ic('lock')}Verrouillé</span>`}</div>
  ${c.notions?.length?`<p class="small muted">Notions officielles : ${esc(c.notions.join(' · '))}</p>`:''}
  <div class="row">${isOpen(c.id)&&st.stage<7?`<button class="btn primary" data-act="openChapter" data-arg="${attr(c.id)}">${ic('play')}${st.stage?'Reprendre':'Commencer'}</button>`:''}${st.stage>=7?`<button class="btn" data-act="practice" data-arg="${attr(c.id)}">${ic('repeat')}S’entraîner (sans toucher à la validation)</button>`:''}<button class="btn" data-act="fichePdf" data-arg="${attr(c.id)}">${ic('download')}Fiche PDF</button><button class="btn" data-act="importChap" data-arg="${attr(c.id)}">${ic('upload')}Importer</button>${aiAvailable()&&!p?.sections?.length?`<button class="btn" data-act="genCourse" data-arg="${attr(c.id)}">${ic('sparkle')}Max rédige le cours</button>`:''}</div>
  ${p?.sections?.length?`<div class="card"><div class="row between"><h2 class="h3">Le cours</h2>${aiBadge(p)}</div>${p.sections.map((s,i)=>`<details class="d" ${i===0?'open':''}><summary>${esc(s.title||'Section '+(i+1))}</summary><div class="prose small" style="margin-top:10px">${esc(s.text)}</div><button class="btn link" data-act="speakText" data-arg="${attr(s.text)}">${ic('speaker')}Écouter</button></details>`).join('')}${p.doutes?.length?`<p class="small muted">Points dont Max n’est pas sûr : ${esc(p.doutes.join(' ; '))}</p>`:''}</div>

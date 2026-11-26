@@ -33,8 +33,6 @@ function normalize(s){s=s&&typeof s==='object'?s:{};
  const v=s.v2=s.v2||{};
  Object.assign(v,{ch:v.ch||{},chapters:v.chapters||{},prog:v.prog||{},plans:v.plans||{},reviews:v.reviews||[],weekGoals:v.weekGoals||{},copine:v.copine||{codeHash:'',messages:[],rewards:[]},imports:v.imports||[],annales:v.annales||{},events:v.events||[],xpLog:v.xpLog||{},priorities:v.priorities||null,diagUE:v.diagUE||{},exams:v.exams||[],unlockedTracks:v.unlockedTracks||[],lastMicro:v.lastMicro||'',packIndex:v.packIndex||{}});
  if(!v.migrated)migrateV1(s);
- /* v1 : chapitres déjà passés en remédiation */
- if(!v.migRemed){Object.values(s.days||{}).forEach(d=>(d.tasks||[]).forEach(t=>{if(t&&t.remediation&&t.id!=null){const c=v.ch['v1-'+t.id]=v.ch['v1-'+t.id]||{stage:0,best:{},att:{}};if((c.stage||0)<7){c.remed=true;c.remedAt=c.remedAt||'2000-01-01'}}}));v.migRemed=1}
  return s}
 /* Reprise des données de la v1 : rien n’est effacé, les champs v1 restent lisibles par la v1 */
 function migrateV1(s){const v=s.v2;
