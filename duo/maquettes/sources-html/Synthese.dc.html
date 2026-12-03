@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Synthèse partagée</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2F5D46;text-decoration:none}a:hover{color:#1F4232}
+</style>
+</helmet>
+<div style="width: 390px; height: 1660px; box-sizing: border-box; background: #F8F6F2; font-family: Nunito, system-ui, sans-serif; color: #262238; display: flex; flex-direction: column">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 52px 20px 20px">
+<a href="Dispute.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; height: 44px; font-size: 16px; font-weight: 800; color: #2F5D46">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+Dispute</a>
+<div style="display: flex; align-items: center; gap: 14px">
+<div style="display: flex; flex-shrink: 0">
+<div style="width: 60px; height: 74px; border-radius: 16px; background: #DDEBE2; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 3px solid #F8F6F2">
+<dc-import name="Avatar" size="{{ 60 }}" person="yoel" hint-size="60px,74px"></dc-import>
+</div>
+<div style="width: 60px; height: 74px; margin-left: -12px; border-radius: 16px; background: #ECE4FA; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 3px solid #F8F6F2">
+<dc-import name="Avatar" size="{{ 60 }}" person="shirelle" hint-size="60px,74px"></dc-import>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15">Votre synthèse</h1>
+<span style="font-size: 15px; font-weight: 700; color: #6B6676">Le ménage du dimanche</span>
+</div>
+</div>
+<sc-if value="{{resolved}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 20px; background: #DDEBE2; font-size: 16px; font-weight: 800; color: #1F4232">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+Réglée. Bravo à vous deux, vraiment.</div>
+</sc-if>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: #4A4656">Vous avez partagé tous les deux. Cette synthèse est faite uniquement à partir de vos résumés validés.</p>
+</sc-if>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 900">Ce que vous avez dit</h2>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 20px; background: #DDEBE2">
+<span style="font-size: 14px; font-weight: 900; color: #2B5741">Yoel</span>
+<p style="margin: 0; font-size: 16px; line-height: 1.4">S'est senti vexé et pas reconnu. Demande : faire ensemble une liste des tâches cette semaine.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 20px; background: #ECE4FA">
+<span style="font-size: 14px; font-weight: 900; color: #4E3590">Shirelle</span>
+<p style="margin: 0; font-size: 16px; line-height: 1.4">S'est sentie seule face au rangement. Demande : que Yoel propose son aide sans qu'elle ait à demander.</p>
+</div>
+<button type="button" style="align-self: flex-start; height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 15px; font-weight: 800; color: #2F5D46; cursor: pointer">Lire vos deux résumés en entier</button>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 900">Vos points communs</h2>
+<ul style="list-style: none; margin: 0; padding: 16px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E4DD; display: flex; flex-direction: column; gap: 12px">
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F5D46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Vous voulez tous les deux que vos efforts se voient.</li>
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F5D46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Le dimanche vous fatigue autant l'un que l'autre.</li>
+</ul>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 900">Ce que chacun peut faire</h2>
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E4DD">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 900; color: #2B5741">Yoel</span>
+<ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.4">
+<li>Proposer la liste des tâches ce soir, au calme.</li>
+<li>Dire merci quand Shirelle range, même un petit truc.</li>
+</ol>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid #F0EDE7">
+<span style="font-size: 14px; font-weight: 900; color: #4E3590">Shirelle</span>
+<ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.4">
+<li>Dire à voix haute ce que Yoel a déjà fait.</li>
+<li>Remplacer « tu ne fais jamais rien » par une demande précise.</li>
+</ol>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 900">Pour aller plus loin</h2>
+<div style="display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E8E4DD">
+<span style="flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: #DCEFFC; color: #1E4F73; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15zM5 19.5A1.5 1.5 0 0 0 6.5 21H19"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 800; line-height: 1.3">Exprimer un besoin plutôt qu'un reproche</span>
+<span style="font-size: 14px; font-weight: 700; color: #6B6676">Fiche · Marshall Rosenberg</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E8E4DD">
+<div style="display: flex; gap: 12px; align-items: center">
+<span style="flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: #FFF0CC; color: #6E4A00; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 800; line-height: 1.3">Cours du Rav Benchetrit</span>
+<span style="font-size: 14px; font-weight: 700; color: #6B6676">[Titre du cours] · à [mm:ss]</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: #4A4656">[Idée du passage, telle qu'enregistrée dans votre bibliothèque]</p>
+<span style="align-self: flex-start; display: flex; align-items: center; gap: 6px; height: 36px; font-size: 15px; font-weight: 800; color: #2F5D46">Ouvrir sur YouTube au bon moment
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></span>
+</div>
+</section>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{resolve}}" style="height: 52px; border-radius: 18px; border: 0; background: #2F5D46; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Marquer comme réglée</button>
+</sc-if>
+<sc-if value="{{resolved}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{reopen}}" style="height: 52px; border-radius: 18px; border: 1px solid #D9D3CA; background: #FFFFFF; color: #262238; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Rouvrir la dispute</button>
+</sc-if>
+</div>
+<div style="flex-shrink: 0">
+<dc-import name="TabBar" active="dispute" accent="#2F5D46" tint="#DDEBE2" hint-size="390px,84px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1660}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const resolved = !!(this.state && this.state.resolved);
+    return {
+      resolved,
+      open: !resolved,
+      expr: resolved ? 'apaise' : 'contrarie',
+      resolve: () => this.setState({ resolved: true }),
+      reopen: () => this.setState({ resolved: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

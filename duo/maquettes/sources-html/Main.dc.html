@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Qui es-tu ?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#262238;text-decoration:none}a:hover{color:#2F5D46}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F8F6F2; font-family: Nunito, system-ui, sans-serif; color: #262238; padding: 54px 24px 40px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="position: relative; width: 42px; height: 28px" aria-hidden="true">
+<div style="position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: #4E8A68"></div>
+<div style="position: absolute; left: 14px; top: 0; width: 28px; height: 28px; border-radius: 50%; background: #B9A2EE; mix-blend-mode: multiply"></div>
+</div>
+<span style="font-size: 22px; font-weight: 900; letter-spacing: -0.02em">Duo</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 38px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1">Qui es-tu ?</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; color: #6B6676">Touche ta carte. Pas celle de l'autre, petit malin.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<a href="MaPage.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 10px 14px; background: #DDEBE2; border-radius: 30px">
+<div style="width: 122px; height: 148px; border-radius: 22px; background: rgba(255, 255, 255, 0.6); display: flex; align-items: center; justify-content: center; overflow: hidden; border: 4px solid #FFFFFF; box-sizing: border-box">
+<dc-import name="Avatar" size="{{ 114 }}" person="yoel" hint-size="114px,140px"></dc-import>
+</div>
+<span style="font-size: 24px; font-weight: 900; color: #262238">Yoel</span>
+<span style="display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #FFFFFF; font-size: 14px; font-weight: 800; color: #2F5D46">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+Cet iPhone</span>
+</a>
+<a href="Code.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 10px 14px; background: #ECE4FA; border-radius: 30px">
+<div style="width: 122px; height: 148px; border-radius: 22px; background: rgba(255, 255, 255, 0.6); display: flex; align-items: center; justify-content: center; overflow: hidden; border: 4px solid #FFFFFF; box-sizing: border-box">
+<dc-import name="Avatar" size="{{ 114 }}" person="shirelle" hint-size="114px,140px"></dc-import>
+</div>
+<span style="font-size: 24px; font-weight: 900; color: #262238">Shirelle</span>
+<span style="display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #FFFFFF; font-size: 14px; font-weight: 800; color: #6A4CB4">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+Code</span>
+</a>
+</div>
+<div style="position: relative; height: 200px; border-radius: 26px; overflow: hidden; flex-shrink: 0; background: #262238">
+<img src="/_blob/60776f892906de468d81a8ef93e6dfba" alt="Yoel et Shirelle, joue contre joue" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: {{op0}}; transition: opacity 0.9s ease">
+<img src="/_blob/c614b2327a9488a98f9fb91bc6eb8565" alt="Yoel et Shirelle à la plage, un cœur dessiné dans le sable" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: {{op1}}; transition: opacity 0.9s ease">
+<img src="/_blob/ed52de1d1b12e60a164167580e9c40ed" alt="Yoel et Shirelle en peignoir devant le miroir" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: {{op2}}; transition: opacity 0.9s ease">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(rgba(20, 16, 28, 0), rgba(20, 16, 28, 0.6))" aria-hidden="true"></div>
+<span style="position: absolute; left: 16px; bottom: 14px; display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 900; color: #FFFFFF">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>
+Rien que vous deux.</span>
+<div style="position: absolute; right: 8px; bottom: 4px; display: flex">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="3">
+<button type="button" aria-label="{{d.label}}" aria-pressed="{{d.pressed}}" onClick="{{d.pick}}" style="width: 22px; height: 40px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><span style="width: {{d.w}}; height: 8px; border-radius: 999px; background: {{d.bg}}; transition: width 0.3s ease"></span></button>
+</sc-for>
+</div>
+</div>
+<p style="margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; font-weight: 700; color: #6B6676">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F5D46" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"></path></svg>
+Chaque page est privée : la carte de l'autre demande toujours son code.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const i = (this.state && this.state.i) || 0;
+      this.setState({ i: (i + 1) % 3 });
+    }, 3500);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  renderVals() {
+    const i = (this.state && this.state.i) || 0;
+    return {
+      op0: i === 0 ? 1 : 0,
+      op1: i === 1 ? 1 : 0,
+      op2: i === 2 ? 1 : 0,
+      dots: [0, 1, 2].map((k) => ({
+        label: 'Photo ' + (k + 1),
+        pressed: k === i ? 'true' : 'false',
+        w: k === i ? '18px' : '8px',
+        bg: k === i ? '#FFFFFF' : 'rgba(255, 255, 255, 0.55)',
+        pick: () => this.setState({ i: k })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
