@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --color-bg: #f8f6f2;
+  --color-ink: #262238;
+  --color-muted: #6b6676;
+  --color-line: #e8e4dd;
+  --color-chip: #f1eee8;
+  --color-yoel: #2f5d46;
+  --color-yoel-tint: #ddebe2;
+  --color-shirelle: #6a4cb4;
+  --color-shirelle-tint: #ece4fa;
+  --color-dispute: #fff0cc;
+  --color-dispute-ink: #6e4a00;
+}
+
+:root {
+  /* the logged-in person's colors, overridden per page */
+  --accent: #2f5d46;
+  --accent-tint: #ddebe2;
+  --accent-soft: #f3f7f4;
+  --accent-dark: #2b5741;
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+.safe-top {
+  padding-top: max(54px, calc(env(safe-area-inset-top) + 20px));
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+.shake {
+  animation: shake 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

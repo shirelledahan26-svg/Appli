@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Photo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: {{w}}; height: {{h}}; display: flex">
+<sc-if value="{{yoel}}" hint-placeholder-val="{{ true }}"><img src="/_blob/5e0dc8ac7302586df0636adb11920c9d" alt="Photo de Yoel" style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block"></sc-if>
+<sc-if value="{{shirelle}}" hint-placeholder-val="{{ false }}"><img src="/_blob/0bfa55889ee09bd210614c4feecfef29" alt="Photo de Shirelle" style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block"></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"person":{"editor":"enum","options":["yoel","shirelle"],"default":"yoel"},"size":{"editor":"int","default":200,"min":40,"max":480},"$preview":{"width":200,"height":246}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.props.size ?? 200;
+    const y = (this.props.person ?? 'yoel') !== 'shirelle';
+    return { w: s + 'px', h: Math.round(s * 1.23) + 'px', yoel: y, shirelle: !y };
+  }
+}
+</script>
+</body>
+</html>

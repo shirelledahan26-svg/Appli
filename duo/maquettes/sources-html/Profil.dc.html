@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Profil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#262238;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 1060px; box-sizing: border-box; background: #F8F6F2; font-family: Nunito, system-ui, sans-serif; color: #262238; display: flex; flex-direction: column">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 54px 20px 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 32px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15">Profil</h1>
+<p style="margin: 0; font-size: 16px; color: #6B6676">C'est toi. Version originale, sans filtre.</p>
+</div>
+<div style="height: 240px; border-radius: 30px; background: {{tint}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+<div style="width: 132px; height: 162px; border-radius: 24px; border: 5px solid #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(38, 34, 56, 0.15)">
+<dc-import name="Avatar" size="{{ 132 }}" person="yoel" hint-size="132px,162px"></dc-import>
+</div>
+<button type="button" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 800; color: {{deep}}; display: flex; align-items: center; gap: 6px; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+Changer de photo</button>
+</div>
+<section style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 24px; background: #FFFFFF; border: 1px solid #E8E4DD">
+<h2 style="margin: 0; font-size: 18px; font-weight: 900">Ta page</h2>
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 800; color: #4A4656">Prénom affiché</span>
+<input type="text" value="Yoel" style="height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #E8E4DD; background: #FBFAF7; font-family: inherit; font-size: 16px; color: #262238">
+</label>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; font-weight: 800; color: #4A4656">Couleur de ta page : {{accentName}}</span>
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px">
+<sc-for list="{{accents}}" as="o" hint-placeholder-count="6">
+<button type="button" aria-label="{{o.name}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<span style="width: 30px; height: 30px; border-radius: 50%; background: {{o.c}}; box-shadow: {{o.ring}}; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: {{o.dot}}"></span></span>
+</button>
+</sc-for>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 24px; background: #FFFFFF; border: 1px solid #E8E4DD">
+<h2 style="margin: 0; font-size: 18px; font-weight: 900">Ta photo</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.45; color: #4A4656">Elle s'affiche sur ta page, sur l'écran « Qui es-tu ? » et dans les disputes.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: #6B6676">Elle reste dans votre espace privé : seuls Shirelle et toi la voyez.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: 24px; background: #FFFFFF; border: 1px solid #E8E4DD">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px">
+<span style="font-size: 16px; font-weight: 700">Rester connecté sur cet iPhone</span>
+<button type="button" role="switch" aria-checked="{{stayStr}}" aria-label="Rester connecté sur cet iPhone" onClick="{{toggleStay}}" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border-radius: 999px; border: 0; padding: 0; background: {{switchBg}}; cursor: pointer">
+<span style="position: absolute; top: 3px; left: {{knobLeft}}; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(38, 34, 56, 0.25)"></span>
+</button>
+</div>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding-top: 8px; border-top: 1px solid #F0EDE7; font-size: 16px; font-weight: 800; color: #262238">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"></path></svg>
+Changer de personne</a>
+</section>
+</div>
+<div style="flex-shrink: 0">
+<dc-import name="TabBar" active="profil" accent="{{deep}}" tint="{{tint}}" hint-size="390px,84px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const g = (k, d) => (s[k] !== undefined ? s[k] : d);
+    const v = { accent: g('accent', 0), expr: g('expr', 'content'), stay: g('stay', true) };
+    const ACC = [['Vert forêt', '#DDEBE2', '#2F5D46'], ['Lavande', '#ECE4FA', '#6A4CB4'], ['Pêche', '#FFE3D9', '#B54A31'], ['Ciel', '#DCEFFC', '#1E5F8C'], ['Beurre', '#FFF0CC', '#6E4A00'], ['Rose', '#FCE1EC', '#A23A6A']];
+    const ring = (on) => (on ? '0 0 0 2px #FFFFFF, 0 0 0 4px #262238' : 'inset 0 0 0 1px rgba(38, 34, 56, 0.15)');
+    const set = (k, val) => () => this.setState({ [k]: val });
+    const a = ACC[v.accent];
+    const E = [['neutre', 'Neutre'], ['content', 'Content'], ['reflechit', 'Réfléchit'], ['contrarie', 'Contrarié'], ['apaise', 'Apaisé']];
+    return {
+      tint: a[1],
+      deep: a[2],
+      accentName: a[0],
+      accents: ACC.map((x, i) => ({ c: x[1], dot: x[2], name: x[0], pressed: v.accent === i ? 'true' : 'false', ring: ring(v.accent === i), pick: set('accent', i) })),
+      exprs: E.map(([id, name]) => ({ name, pressed: v.expr === id ? 'true' : 'false', bg: v.expr === id ? '#262238' : '#FFFFFF', fg: v.expr === id ? '#FFFFFF' : '#262238', border: v.expr === id ? '#262238' : '#E8E4DD', pick: set('expr', id) })),
+      expr: v.expr,
+      stayStr: v.stay ? 'true' : 'false',
+      switchBg: v.stay ? a[2] : '#CFC8DA',
+      knobLeft: v.stay ? '23px' : '3px',
+      toggleStay: () => this.setState({ stay: !v.stay })
+    };
+  }
+}
+</script>
+</body>
+</html>

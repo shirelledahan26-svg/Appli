@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bibliothèque</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2F5D46;text-decoration:none}a:hover{color:#1F4232}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F8F6F2; font-family: Nunito, system-ui, sans-serif; color: #262238; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 56px 20px 0">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 32px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15">Bibliothèque</h1>
+<p style="margin: 0; font-size: 16px; color: #6B6676">Un peu de théorie, beaucoup de pratique.</p>
+</div>
+<div style="flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: #ECE8E1">
+<button type="button" aria-pressed="{{fichesStr}}" onClick="{{showFiches}}" style="height: 40px; border-radius: 12px; border: 0; background: {{segFiches}}; font-family: inherit; font-size: 15px; font-weight: 800; color: #262238; cursor: pointer">Fiches psy</button>
+<button type="button" aria-pressed="{{coursStr}}" onClick="{{showCours}}" style="height: 40px; border-radius: 12px; border: 0; background: {{segCours}}; font-family: inherit; font-size: 15px; font-weight: 800; color: #262238; cursor: pointer">Cours du Rav</button>
+</div>
+<sc-if value="{{fiches}}" hint-placeholder-val="{{ true }}">
+<div style="flex-shrink: 0; display: flex; gap: 8px; overflow: hidden">
+<button type="button" style="flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #262238; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 800">Tout</button>
+<button type="button" style="flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #E8E4DD; background: #FFFFFF; color: #262238; font-family: inherit; font-size: 14px; font-weight: 800">colère</button>
+<button type="button" style="flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #E8E4DD; background: #FFFFFF; color: #262238; font-family: inherit; font-size: 14px; font-weight: 800">communication</button>
+<button type="button" style="flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #E8E4DD; background: #FFFFFF; color: #262238; font-family: inherit; font-size: 14px; font-weight: 800">reproches</button>
+<button type="button" style="flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #E8E4DD; background: #FFFFFF; color: #262238; font-family: inherit; font-size: 14px; font-weight: 800">réparation</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{cards}}" as="f" hint-placeholder-count="4">
+<article style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E4DD">
+<h2 style="margin: 0; font-size: 17px; font-weight: 900; line-height: 1.25">{{f.t}}</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.4; color: #4A4656">{{f.i}}</p>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-size: 13px; font-weight: 800; color: #6B6676">{{f.s}}</span>
+<span style="padding: 2px 9px; border-radius: 8px; background: {{f.bg}}; font-size: 13px; font-weight: 800; color: #262238">{{f.tag}}</span>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{cours}}" hint-placeholder-val="{{ false }}">
+<a href="AjoutCours.dc.html" style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; box-sizing: border-box; border-radius: 18px; border: 2px dashed #9CC3AC; font-size: 16px; font-weight: 800; color: #2F5D46">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+Ajouter un cours</a>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{courses}}" as="c" hint-placeholder-count="3">
+<article style="display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E4DD">
+<div style="flex-shrink: 0; width: 96px; height: 64px; border-radius: 14px; background: #FFF0CC; color: #6E4A00; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<h2 style="margin: 0; font-size: 16px; font-weight: 900">[Titre du cours]</h2>
+<span style="font-size: 14px; font-weight: 700; color: #6B6676">{{c.meta}}</span>
+</div>
+</article>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: #6B6676">Tu colles la transcription YouTube, Duo en tire les passages, tu valides. L'IA ne cite le Rav qu'à partir de ce qui est ici.</p>
+</sc-if>
+</div>
+<div style="flex-shrink: 0">
+<dc-import name="TabBar" active="biblio" accent="#2F5D46" tint="#DDEBE2" hint-size="390px,84px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (this.state && this.state.tab) || 'fiches';
+    const f = tab === 'fiches';
+    return {
+      fiches: f,
+      cours: !f,
+      fichesStr: f ? 'true' : 'false',
+      coursStr: f ? 'false' : 'true',
+      segFiches: f ? '#FFFFFF' : 'transparent',
+      segCours: f ? 'transparent' : '#FFFFFF',
+      showFiches: () => this.setState({ tab: 'fiches' }),
+      showCours: () => this.setState({ tab: 'cours' }),
+      cards: [
+        { t: 'Les 4 comportements qui abîment un couple', i: 'Critique, mépris, défense, mur du silence. Et surtout leurs antidotes.', s: 'John Gottman', tag: 'reproches', bg: '#FFF0CC' },
+        { t: 'La pause de 20 minutes', i: 'Quand le cœur s’emballe, on s’arrête vraiment, puis on revient en parler.', s: 'John Gottman', tag: 'colère', bg: '#ECE4FA' },
+        { t: 'Les 4 étapes de la CNV', i: 'Observation, sentiment, besoin, demande. Dans cet ordre.', s: 'Marshall Rosenberg', tag: 'communication', bg: '#DDEBE2' },
+        { t: 'Les tentatives de réparation', i: 'Un mot, un sourire, une main tendue en pleine dispute.', s: 'John Gottman', tag: 'réparation', bg: '#DCEFFC' },
+        { t: 'Un besoin plutôt qu’un reproche', i: '« Tu ne m’écoutes jamais » devient « j’ai besoin qu’on se parle ».', s: 'Marshall Rosenberg', tag: 'reproches', bg: '#FFF0CC' }
+      ],
+      courses: [
+        { meta: '1 h 24 · 7 passages' },
+        { meta: '58 min · 4 passages' },
+        { meta: '1 h 47 · 9 passages' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
